@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Home Dashboard" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Home Dashboard</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-dark">
+  <div id="app" class="app-shell">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1 id="home-title" class="home-title">Home Dashboard</h1>
+            <span id="status-pill" class="status-pill status-demo">
+              <span class="status-dot"></span>
+              <span id="status-text">وضع المعاينة</span>
+            </span>
+          </div>
+          <div class="brand-sub">
+            <span id="location-label">مدينة الكويت • 29.38°N</span>
+            <span class="sep">•</span>
+            <span id="theme-indicator">الوضع التلقائي: ليلي</span>
+            <span class="sep">•</span>
+            <span id="net-indicator">متصل بالشبكة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-refresh" class="btn-pill btn-icon-only" onclick="refreshAllData()" title="تحديث">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button type="button" id="btn-theme-cycle" class="btn-pill" onclick="cycleThemeQuick()">
+          <span id="quick-theme-icon" class="btn-svg gold-text"></span>
+          <span id="quick-theme-label">تلقائي</span>
+        </button>
+        <button type="button" id="btn-settings" class="btn-pill" onclick="openSettings('general')">
+          <span class="btn-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span id="settings-btn-label">الإعدادات</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- ROW 1: HERO CLOCK + WEATHER -->
+      <div id="row-hero" class="grid-row grid-12">
+        <!-- CLOCK & DUAL DATES -->
+        <section id="widget-clock" class="card clock-card col-7">
+          <div class="clock-top">
+            <div class="clock-left">
+              <div id="greeting-text" class="kicker-gold">مساء الخير</div>
+              <div class="clock-digits-row">
+                <span id="clock-main" class="clock-main tabular">10:30</span>
+                <div class="clock-side">
+                  <span id="clock-period" class="clock-period">م</span>
+                  <span id="clock-seconds" class="clock-seconds tabular">:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="next-prayer-box" class="next-prayer-badge">
+              <div id="next-prayer-kicker" class="badge-kicker">الصلاة القادمة</div>
+              <div id="next-prayer-name" class="badge-title">الفجر</div>
+              <div id="next-prayer-countdown" class="badge-sub tabular">بعد 06:00</div>
+            </div>
+          </div>
+
+          <div class="dates-grid">
+            <div class="subcard date-tile">
+              <div class="tile-icon icon-gold">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+              </div>
+              <div class="tile-body">
+                <div id="hijri-label" class="tile-label">التاريخ الهجري</div>
+                <div id="hijri-date" class="tile-value">--</div>
+              </div>
+            </div>
+
+            <div class="subcard date-tile">
+              <div class="tile-icon icon-cool">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div class="tile-body">
+                <div id="greg-label" class="tile-label">التاريخ الميلادي</div>
+                <div id="greg-date" class="tile-value">--</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- KUWAIT WEATHER -->
+        <section id="widget-weather" class="card weather-card col-5">
+          <div class="weather-top" onclick="openHourlyForecast(0)" style="cursor:pointer;">
+            <div class="weather-info">
+              <div class="weather-loc">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span id="weather-city">الكويت</span>
+              </div>
+              <div class="weather-temp-row">
+                <span id="weather-temp" class="weather-temp tabular">--°</span>
+                <span id="weather-cond" class="weather-cond">جاري التحديث...</span>
+              </div>
+              <div id="weather-hl" class="weather-hl tabular">--</div>
+            </div>
+
+            <div id="weather-hero-icon" class="weather-hero-icon"></div>
+          </div>
+
+          <div class="weather-metrics">
+            <div class="subcard metric-box">
+              <div id="w-hum-lbl" class="metric-lbl">الرطوبة</div>
+              <div id="w-hum-val" class="metric-val tabular">--%</div>
+            </div>
+            <div class="subcard metric-box">
+              <div id="w-wind-lbl" class="metric-lbl">الرياح</div>
+              <div id="w-wind-val" class="metric-val tabular">--</div>
+            </div>
+            <div class="subcard metric-box">
+              <div id="w-feels-lbl" class="metric-lbl">الإحساس</div>
+              <div id="w-feels-val" class="metric-val tabular">--°</div>
+            </div>
+          </div>
+
+          <div id="forecast-row" class="forecast-row"></div>
+          <div id="hourly-tap-hint" class="hourly-tap-hint">اضغط على أي يوم لعرض توقعات كل ساعة</div>
+        </section>
+      </div>
+
+      <!-- ROW 2: PRAYER TIMES + COMPACT ADHKAR TRIGGER -->
+      <section id="widget-prayers" class="card prayer-card">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-icon gold-text">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v2m0 0c-3 2-5 4.5-5 7.5V20h10v-7.5c0-3-2-5.5-5-7.5zM4 20h16"></path>
+              </svg>
+            </span>
+            <h2 id="prayer-section-title" class="section-title">مواقيت الصلاة — الكويت</h2>
+            <span id="prayer-source-note" class="section-note">توقيت الكويت</span>
+          </div>
+
+          <!-- COMPACT ADHKAR BUTTON NEXT TO PRAYER TIMES -->
+          <div class="prayer-actions">
+            <button type="button" id="btn-adhkar" class="btn-adhkar" onclick="toggleAdhkarPanel()">
+              <span class="btn-svg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+              </span>
+              <span id="adhkar-btn-label">أذكار الصباح والمساء</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="prayer-grid" class="prayer-grid"></div>
+      </section>
+
+      <!-- ROW 3: SMART LIGHTS + AIR CONDITIONING -->
+      <div id="row-controls" class="grid-row grid-12">
+        <!-- SMART LIGHTS & SCENES -->
+        <section id="widget-lights" class="card col-7">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon gold-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2z"></path>
+                </svg>
+              </span>
+              <h2 id="lights-title" class="section-title">الإضاءة الذكية</h2>
+              <span id="lights-active-count" class="count-pill gold-pill">0</span>
+            </div>
+
+            <div class="section-actions">
+              <button type="button" class="btn-mini" onclick="openSettings('devices')" id="lights-manage-btn">إدارة</button>
+              <button type="button" class="btn-mini" onclick="toggleAllLights()" id="lights-all-btn">إطفاء الكل</button>
+            </div>
+          </div>
+
+          <div id="lights-grid" class="lights-grid"></div>
+
+          <div id="widget-scenes" class="scenes-bar">
+            <span id="scenes-label" class="scenes-label">مشاهد سريعة:</span>
+            <div id="scenes-row" class="scenes-row"></div>
+          </div>
+        </section>
+
+        <!-- AIR CONDITIONING -->
+        <section id="widget-ac" class="card ac-card col-5">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon cool-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="2" x2="12" y2="22"></line>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <polyline points="9 5 12 2 15 5"></polyline>
+                  <polyline points="9 19 12 22 15 19"></polyline>
+                  <polyline points="5 9 2 12 5 15"></polyline>
+                  <polyline points="19 9 22 12 19 15"></polyline>
+                </svg>
+              </span>
+              <h2 id="ac-title" class="section-title">التكييف</h2>
+            </div>
+
+            <button type="button" class="btn-mini" onclick="openSettings('devices')" id="ac-manage-btn">إدارة</button>
+          </div>
+
+          <div id="ac-tabs" class="segmented-tabs"></div>
+
+          <div id="ac-panel" class="ac-panel subcard">
+            <div class="ac-panel-top">
+              <div>
+                <div id="ac-room-name" class="ac-room-name">--</div>
+                <div id="ac-room-status" class="ac-room-status">--</div>
+              </div>
+              <button type="button" id="ac-power-btn" class="ac-power-btn" onclick="toggleAcPower()" aria-label="Power">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                  <line x1="12" y1="2" x2="12" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+
+            <div class="ac-stepper">
+              <button type="button" class="stepper-btn" onclick="adjustAcTemp(-1)" aria-label="Decrease">−</button>
+              <div class="ac-temp-display">
+                <div id="ac-target-temp" class="ac-target-temp tabular">21°</div>
+                <div id="ac-target-lbl" class="ac-target-lbl">الدرجة المطلوبة</div>
+              </div>
+              <button type="button" class="stepper-btn" onclick="adjustAcTemp(1)" aria-label="Increase">+</button>
+            </div>
+
+            <div id="ac-modes-row" class="ac-modes-row"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ROW 4: FAMILY NOTES + SECURITY CAMERA -->
+      <div id="row-extra" class="grid-row grid-12">
+        <!-- FAMILY NOTES WIDGET -->
+        <section id="widget-notes" class="card notes-card col-6">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon gold-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </span>
+              <h2 id="notes-title" class="section-title">الملاحظات العائلية</h2>
+              <span id="notes-count-pill" class="count-pill">0</span>
+            </div>
+            <button type="button" class="btn-mini gold-btn-mini" onclick="toggleAddNoteForm()" id="notes-add-toggle-btn">+ ملاحظة</button>
+          </div>
+
+          <!-- Inline quick add note form -->
+          <div id="note-add-form" class="note-add-form hidden">
+            <div class="note-form-row">
+              <input type="text" id="note-input-text" class="lux-input" placeholder="اكتب ملاحظة للبيت (مثلاً: شراء خبز، موعد الصيانة...)" />
+            </div>
+            <div class="note-form-row note-form-bottom">
+              <input type="text" id="note-input-author" class="lux-input note-author-input" placeholder="الاسم (اختياري)" />
+              <select id="note-input-tag" class="lux-select">
+                <option value="general">عام</option>
+                <option value="shopping">طلبات</option>
+                <option value="important">مهم</option>
+              </select>
+              <button type="button" class="btn-primary-gold" onclick="addFamilyNote()" id="note-save-btn">إضافة</button>
+            </div>
+          </div>
+
+          <div id="notes-list" class="notes-list"></div>
+        </section>
+
+        <!-- SECURITY CAMERA WIDGET -->
+        <section id="widget-cameras" class="card camera-card col-6">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-icon cool-text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z"></path>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+              </span>
+              <h2 id="cameras-title" class="section-title">كاميرات المراقبة</h2>
+              <span id="camera-live-pill" class="live-pill">LIVE</span>
+            </div>
+
+            <div class="section-actions">
+              <button type="button" class="btn-mini" onclick="refreshActiveCamera()" id="cam-refresh-btn">تحديث</button>
+              <button type="button" class="btn-mini" onclick="openSettings('devices')" id="cam-manage-btn">إدارة</button>
+            </div>
+          </div>
+
+          <div id="camera-tabs" class="segmented-tabs"></div>
+
+          <div class="camera-viewport" onclick="openCameraFullscreen()">
+            <img id="camera-img" class="camera-img hidden" alt="Camera Feed" />
+            <div id="camera-placeholder" class="camera-placeholder">
+              <div class="cam-hud-top">
+                <span id="cam-overlay-name" class="cam-overlay-badge">مدخل المنزل</span>
+                <span id="cam-overlay-time" class="cam-overlay-badge tabular">--:--:--</span>
+              </div>
+              <div class="cam-center-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 7l-7 5 7 5V7z"></path>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+                <div id="cam-placeholder-title" class="cam-ph-title">بث تجريبي للكاميرا</div>
+                <div id="cam-placeholder-sub" class="cam-ph-sub">أضف رابط الكاميرا (MJPEG / Snapshot) أو اربط Home Assistant من الإعدادات</div>
+              </div>
+              <div class="cam-hud-bottom">
+                <span id="cam-status-mode" class="cam-overlay-badge">وضع المعاينة</span>
+                <span id="cam-expand-hint" class="cam-overlay-badge">اضغط للتكبير</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- HOURLY WEATHER FORECAST POPUP -->
+  <div id="hourly-backdrop" class="overlay-backdrop hidden" onclick="closeHourlyOnBackdrop(event)">
+    <div class="hourly-popup" role="dialog" aria-modal="true">
+      <div class="adhkar-header">
+        <div class="adhkar-title-wrap">
+          <span class="cool-text adhkar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <line x1="12" y1="2" x2="12" y2="4.5"></line>
+              <line x1="12" y1="19.5" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="4.5" y2="12"></line>
+              <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </span>
+          <div>
+            <h3 id="hourly-modal-title" class="adhkar-title">توقعات الطقس بالساعة</h3>
+            <div id="hourly-modal-sub" class="hourly-sub">--</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close-sm" onclick="closeHourlyForecast()" aria-label="Close">×</button>
+      </div>
+
+      <div id="hourly-day-tabs" class="hourly-day-tabs"></div>
+
+      <div id="hourly-list" class="hourly-list"></div>
+    </div>
+  </div>
+
+  <!-- COMPACT ADHKAR POPOVER CARD (Small & Focused) -->
+  <div id="adhkar-backdrop" class="overlay-backdrop hidden" onclick="closeAdhkarOnBackdrop(event)">
+    <div class="adhkar-popup" role="dialog" aria-modal="true">
+      <div class="adhkar-header">
+        <div class="adhkar-title-wrap">
+          <span class="gold-text adhkar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </span>
+          <h3 id="adhkar-modal-title" class="adhkar-title">أذكار الصباح والمساء</h3>
+        </div>
+        <div class="adhkar-header-right">
+          <button type="button" class="btn-mini" onclick="resetAdhkarCounts()" id="adhkar-reset-btn">تصفير</button>
+          <button type="button" class="btn-close-sm" onclick="closeAdhkarPanel()" aria-label="Close">×</button>
+        </div>
+      </div>
+
+      <div class="adhkar-tabs">
+        <button type="button" id="tab-adhkar-morning" class="adhkar-tab" onclick="setAdhkarPeriod('morning')">أذكار الصباح</button>
+        <button type="button" id="tab-adhkar-evening" class="adhkar-tab" onclick="setAdhkarPeriod('evening')">أذكار المساء</button>
+      </div>
+
+      <div id="adhkar-list" class="adhkar-list"></div>
+    </div>
+  </div>
+
+  <!-- CAMERA FULLSCREEN MODAL -->
+  <div id="camera-modal" class="overlay-backdrop hidden" onclick="closeCameraFullscreenOnBackdrop(event)">
+    <div class="camera-modal-box">
+      <div class="modal-header">
+        <h3 id="camera-modal-title" class="modal-title">عرض الكاميرا</h3>
+        <button type="button" class="btn-close-sm" onclick="closeCameraFullscreen()" aria-label="Close">×</button>
+      </div>
+      <div class="camera-modal-body">
+        <img id="camera-modal-img" class="camera-modal-img hidden" alt="Fullscreen Camera" />
+        <div id="camera-modal-empty" class="camera-modal-empty">
+          لا يوجد رابط بث حقيقي لهذه الكاميرا بعد — يمكنك إضافة رابط MJPEG أو Snapshot أو كيان Home Assistant من الإعدادات ← الأجهزة.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SETTINGS MODAL (Tabs: General, Widgets, Rooms & Devices, Home Assistant) -->
+  <div id="settings-modal" class="overlay-backdrop hidden" onclick="closeSettingsOnBackdrop(event)">
+    <div class="settings-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title" class="modal-title">إعدادات لوحة التحكم</h3>
+          <p id="modal-subtitle" class="modal-subtitle">تخصيص الويدجتس، الغرف، اللغة، المظهر، والربط مع Home Assistant</p>
+        </div>
+        <button type="button" class="btn-close-sm" onclick="closeSettings()" aria-label="Close">×</button>
+      </div>
+
+      <!-- Settings Navigation Tabs -->
+      <div class="settings-nav">
+        <button type="button" id="stab-general" class="snav-btn" onclick="switchSettingsTab('general')">عام والمظهر</button>
+        <button type="button" id="stab-widgets" class="snav-btn" onclick="switchSettingsTab('widgets')">الويدجتس</button>
+        <button type="button" id="stab-devices" class="snav-btn" onclick="switchSettingsTab('devices')">الإضاءة والتكييف والكاميرات</button>
+        <button type="button" id="stab-ha" class="snav-btn" onclick="switchSettingsTab('ha')">Home Assistant</button>
+      </div>
+
+      <div class="settings-body">
+
+        <!-- TAB 1: GENERAL & APPEARANCE -->
+        <div id="spane-general" class="spane">
+          <div class="setting-group">
+            <label id="set-lang-lbl" class="setting-label">لغة الواجهة</label>
+            <div class="choice-row choice-2">
+              <button type="button" id="opt-lang-ar" class="choice-btn" onclick="setLang('ar')">العربية</button>
+              <button type="button" id="opt-lang-en" class="choice-btn" onclick="setLang('en')">English</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label id="set-location-lbl" class="setting-label">منطقة الطقس والمواقيت (الكويت)</label>
+            <div class="inline-field">
+              <select id="select-kuwait-area" class="lux-select" onchange="onSelectKuwaitArea(this.value)"></select>
+              <button type="button" class="btn-primary-gold" onclick="detectLocationAuto(true)" id="btn-detect-loc">تحديد موقعي الآن</button>
+            </div>
+            <p id="set-location-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting-group">
+            <label id="set-theme-lbl" class="setting-label">نظام المظهر</label>
+            <div class="choice-row choice-3">
+              <button type="button" id="opt-theme-auto" class="choice-btn" onclick="setThemeMode('auto')">تلقائي (شروق/مغرب)</button>
+              <button type="button" id="opt-theme-dark" class="choice-btn" onclick="setThemeMode('dark')">داكن فخم دائماً</button>
+              <button type="button" id="opt-theme-light" class="choice-btn" onclick="setThemeMode('light')">نهاري دائماً</button>
+            </div>
+            <p id="set-theme-hint" class="setting-hint">الوضع التلقائي يتحول للمظهر النهاري عند الشروق والداكن الفخم عند أذان المغرب بتوقيت الكويت.</p>
+          </div>
+
+          <div class="setting-group">
+            <label id="set-clock-lbl" class="setting-label">نظام الساعة</label>
+            <div class="choice-row choice-2">
+              <button type="button" id="opt-clock-12" class="choice-btn" onclick="setClock24(false)">12 ساعة (ص / م)</button>
+              <button type="button" id="opt-clock-24" class="choice-btn" onclick="setClock24(true)">24 ساعة</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label id="set-home-name-lbl" class="setting-label">اسم المنزل في الشاشة</label>
+            <div class="inline-field">
+              <input type="text" id="input-home-name" class="lux-input" placeholder="Home Dashboard" />
+              <button type="button" class="btn-primary-gold" onclick="saveHomeName()" id="btn-save-home-name">حفظ</button>
+            </div>
+          </div>
+
+          <div class="setting-group setting-danger-row">
+            <button type="button" class="btn-danger-outline" onclick="resetAllSettings()" id="btn-reset-all">استعادة الإعدادات الافتراضية</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: WIDGETS VISIBILITY -->
+        <div id="spane-widgets" class="spane hidden">
+          <p id="widgets-tab-hint" class="setting-hint" style="margin-bottom: 12px;">اختر الويدجتس التي تريد إظهارها أو إخفاءها على الشاشة الرئيسية:</p>
+          <div id="widgets-toggle-list" class="toggle-list"></div>
+        </div>
+
+        <!-- TAB 3: ROOMS, LIGHTS, AC & CAMERAS MANAGER -->
+        <div id="spane-devices" class="spane hidden">
+          <!-- Manage Lights -->
+          <div class="manager-section">
+            <div class="manager-header">
+              <h4 id="mgr-lights-title" class="manager-title">أماكن الإضاءة</h4>
+            </div>
+            <div id="mgr-lights-list" class="mgr-list"></div>
+            <div class="mgr-add-row">
+              <input type="text" id="add-light-name" class="lux-input" placeholder="اسم المكان (مثلاً: المجلس)" />
+              <input type="text" id="add-light-entity" class="lux-input mono-input" placeholder="light.majlis (اختياري لـ HA)" />
+              <button type="button" class="btn-primary-gold" onclick="addLightRoom()" id="btn-add-light">إضافة</button>
+            </div>
+          </div>
+
+          <!-- Manage AC -->
+          <div class="manager-section">
+            <div class="manager-header">
+              <h4 id="mgr-ac-title" class="manager-title">أماكن التكييف</h4>
+            </div>
+            <div id="mgr-ac-list" class="mgr-list"></div>
+            <div class="mgr-add-row">
+              <input type="text" id="add-ac-name" class="lux-input" placeholder="اسم المكيف (مثلاً: الديوانية)" />
+              <input type="text" id="add-ac-entity" class="lux-input mono-input" placeholder="climate.diwaniya (اختياري لـ HA)" />
+              <button type="button" class="btn-primary-gold" onclick="addAcRoom()" id="btn-add-ac">إضافة</button>
+            </div>
+          </div>
+
+          <!-- Manage Cameras -->
+          <div class="manager-section">
+            <div class="manager-header">
+              <h4 id="mgr-cam-title" class="manager-title">كاميرات المراقبة</h4>
+            </div>
+            <div id="mgr-cam-list" class="mgr-list"></div>
+            <div class="mgr-add-row mgr-add-cam">
+              <input type="text" id="add-cam-name" class="lux-input" placeholder="اسم الكاميرا (مثلاً: الحوش)" />
+              <input type="text" id="add-cam-url" class="lux-input mono-input" placeholder="رابط MJPEG/Snapshot أو camera.xxx" />
+              <select id="add-cam-type" class="lux-select">
+                <option value="snapshot">صورة متجددة (Snapshot)</option>
+                <option value="mjpeg">بث مباشر (MJPEG)</option>
+                <option value="ha">Home Assistant Entity</option>
+              </select>
+              <button type="button" class="btn-primary-gold" onclick="addCameraItem()" id="btn-add-cam">إضافة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: HOME ASSISTANT CONNECTION & AUTO-DISCOVERY -->
+        <div id="spane-ha" class="spane hidden">
+          <div class="ha-box">
+            <div class="setting-group">
+              <label id="ha-url-lbl" class="setting-label">عنوان سيرفر Home Assistant</label>
+              <input type="text" id="input-ha-url" class="lux-input mono-input" placeholder="http://192.168.1.50:8123" />
+            </div>
+
+            <div class="setting-group">
+              <label id="ha-token-lbl" class="setting-label">رمز الدخول الدائم (Long-Lived Access Token)</label>
+              <input type="password" id="input-ha-token" class="lux-input mono-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." />
+            </div>
+
+            <div class="setting-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="input-ha-use-proxy" />
+                <span id="ha-proxy-lbl">استخدام الوسيط المحلي (Local Proxy) لتفادي قيود المتصفح CORS على iOS 12</span>
+              </label>
+            </div>
+
+            <div class="ha-actions-row">
+              <button type="button" class="btn-primary-gold" onclick="saveAndConnectHA()" id="btn-ha-connect">حفظ وفحص الاتصال</button>
+              <button type="button" class="btn-pill" onclick="discoverHADevices()" id="btn-ha-discover">جلب اللمبات والمكيفات تلقائياً</button>
+              <button type="button" class="btn-danger-outline" onclick="disconnectHA()" id="btn-ha-disconnect">العودة لوضع المعاينة</button>
+            </div>
+
+            <div id="ha-feedback" class="ha-feedback hidden"></div>
+          </div>
+
+          <div id="ha-discovered-wrap" class="ha-discovered hidden">
+            <h4 id="ha-disc-title" class="manager-title">الأجهزة المكتشفة من Home Assistant</h4>
+            <p id="ha-disc-hint" class="setting-hint">اضغط على أي جهاز لإضافته مباشرة إلى لوحة التحكم:</p>
+            <div id="ha-discovered-list" class="mgr-list"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-gold" onclick="closeSettings()" id="modal-done-btn">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
