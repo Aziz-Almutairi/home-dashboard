@@ -4,7 +4,7 @@
    launches and runs even if Wi-Fi temporarily disconnects.
    ============================================================================ */
 
-var CACHE_NAME = 'home-dashboard-v3';
+var CACHE_NAME = 'home-dashboard-v4';
 var CORE_ASSETS = [
   './',
   './index.html',
