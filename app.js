@@ -61,15 +61,36 @@ function loadConfig() {
           for (var lk in parsed.location) {
             if (parsed.location.hasOwnProperty(lk)) merged.location[lk] = parsed.location[lk];
           }
+        } else if (k === 'widgetOrder' && parsed.widgetOrder && parsed.widgetOrder.length) {
+          merged.widgetOrder = normalizeWidgetOrder(parsed.widgetOrder);
         } else {
           merged[k] = parsed[k];
         }
       }
     }
+    merged.widgetOrder = normalizeWidgetOrder(merged.widgetOrder);
     return merged;
   } catch (e) {
     return deepClone(DEFAULT_CONFIG);
   }
+}
+
+function normalizeWidgetOrder(arr) {
+  var valid = DEFAULT_CONFIG.widgetOrder;
+  var out = [];
+  if (arr && arr.length) {
+    for (var i = 0; i < arr.length; i++) {
+      if (valid.indexOf(arr[i]) !== -1 && out.indexOf(arr[i]) === -1) {
+        out.push(arr[i]);
+      }
+    }
+  }
+  for (var j = 0; j < valid.length; j++) {
+    if (out.indexOf(valid[j]) === -1) {
+      out.push(valid[j]);
+    }
+  }
+  return out;
 }
 
 function saveConfig() {
@@ -684,29 +705,64 @@ function applyTheme(prayers, nowMins) {
 }
 
 /* ============================================================================
-   WIDGET VISIBILITY & RESPONSIVE COLUMN SPAN ADJUSTMENT
+   WIDGET VISIBILITY, REORDERING & GAP-FREE SMART GRID LAYOUT
    ============================================================================ */
 function applyWidgetVisibility() {
   var w = config.widgets;
-  toggleEl('widget-weather', w.weather);
-  toggleEl('widget-prayers', w.prayers);
-  toggleEl('next-prayer-box', w.prayers);
-  toggleEl('widget-lights', w.lights);
-  toggleEl('widget-scenes', w.lights && w.scenes);
-  toggleEl('widget-ac', w.ac);
-  toggleEl('widget-notes', w.notes);
-  toggleEl('widget-cameras', w.cameras);
+  var order = normalizeWidgetOrder(config.widgetOrder);
+  config.widgetOrder = order;
 
-  // Expand remaining sibling card to col-12 when its pair is hidden
-  setColSpan('widget-clock', w.weather ? 'col-7' : 'col-12');
+  var grid = document.getElementById('dashboard-grid');
+  var visibleKeys = [];
 
-  toggleEl('row-controls', w.lights || w.ac);
-  setColSpan('widget-lights', w.ac ? 'col-7' : 'col-12');
-  setColSpan('widget-ac', w.lights ? 'col-5' : 'col-12');
+  for (var i = 0; i < order.length; i++) {
+    var key = order[i];
+    var el = document.getElementById('widget-' + key);
+    if (!el) continue;
+    // Physically place DOM nodes in exact user-selected order
+    if (grid) grid.appendChild(el);
 
-  toggleEl('row-extra', w.notes || w.cameras);
-  setColSpan('widget-notes', w.cameras ? 'col-6' : 'col-12');
-  setColSpan('widget-cameras', w.notes ? 'col-6' : 'col-12');
+    var isShown = (key === 'clock') ? true : !!w[key];
+    if (isShown) {
+      el.classList.remove('hidden');
+      visibleKeys.push(key);
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+
+  toggleEl('next-prayer-box', !!w.prayers);
+  toggleEl('widget-scenes', !!w.lights && !!w.scenes);
+
+  // Gap-free smart 12-column row packer
+  var isWide = { clock: true, lights: true };
+  var idx = 0;
+  while (idx < visibleKeys.length) {
+    var cur = visibleKeys[idx];
+    if (cur === 'prayers') {
+      setColSpan('widget-' + cur, 'col-12');
+      idx += 1;
+      continue;
+    }
+
+    var next = (idx + 1 < visibleKeys.length) ? visibleKeys[idx + 1] : null;
+    if (next && next !== 'prayers') {
+      if (isWide[cur] && !isWide[next]) {
+        setColSpan('widget-' + cur, 'col-7');
+        setColSpan('widget-' + next, 'col-5');
+      } else if (!isWide[cur] && isWide[next]) {
+        setColSpan('widget-' + cur, 'col-5');
+        setColSpan('widget-' + next, 'col-7');
+      } else {
+        setColSpan('widget-' + cur, 'col-6');
+        setColSpan('widget-' + next, 'col-6');
+      }
+      idx += 2;
+    } else {
+      setColSpan('widget-' + cur, 'col-12');
+      idx += 1;
+    }
+  }
 }
 
 function toggleEl(id, show) {
@@ -1243,6 +1299,8 @@ function applyStaticLabels() {
   document.getElementById('btn-save-home-name').textContent = t.save;
   document.getElementById('btn-reset-all').textContent = t.resetAll;
   document.getElementById('widgets-tab-hint').textContent = t.widgetsTabHint;
+  document.getElementById('btn-reset-widget-order').textContent = t.widgetsResetOrder;
+  document.getElementById('widgets-sub-title').textContent = t.widgetsSubTitle;
   document.getElementById('mgr-lights-title').textContent = t.mgrLightsTitle;
   document.getElementById('mgr-ac-title').textContent = t.mgrAcTitle;
   document.getElementById('mgr-cam-title').textContent = t.mgrCamTitle;
@@ -1835,19 +1893,42 @@ function renderSettingsContent() {
     areaSel.innerHTML = optsHtml;
   }
 
-  // Widgets tab
-  var wKeys = ['weather', 'prayers', 'lights', 'scenes', 'ac', 'notes', 'cameras'];
+  // Widgets tab (Reorderable with Up/Down + Visibility Switches)
+  var order = normalizeWidgetOrder(config.widgetOrder);
   var wHtml = '';
-  for (var i = 0; i < wKeys.length; i++) {
-    var wk = wKeys[i];
-    var on = !!config.widgets[wk];
+  for (var i = 0; i < order.length; i++) {
+    var wk = order[i];
+    var isCore = (wk === 'clock');
+    var on = isCore ? true : !!config.widgets[wk];
+    var upDisabled = (i === 0) ? ' disabled' : '';
+    var downDisabled = (i === order.length - 1) ? ' disabled' : '';
+
+    var rightControl = isCore
+      ? '<span class="core-badge">' + escHtml(t.widgetAlwaysOn) + '</span>'
+      : '<div class="switch-track' + (on ? ' is-on' : '') + '" onclick="toggleWidgetSetting(\'' + wk + '\')" style="cursor:pointer;"><div class="switch-knob"></div></div>';
+
     wHtml +=
-      '<div class="toggle-row" onclick="toggleWidgetSetting(\'' + wk + '\')">' +
-        '<span class="toggle-row-title">' + escHtml(t.widgetNames[wk]) + '</span>' +
-        '<div class="switch-track' + (on ? ' is-on' : '') + '"><div class="switch-knob"></div></div>' +
+      '<div class="toggle-row">' +
+        '<div class="widget-row-left">' +
+          '<span class="order-num tabular">' + (i + 1) + '</span>' +
+          '<span class="toggle-row-title">' + escHtml(t.widgetNames[wk]) + '</span>' +
+        '</div>' +
+        '<div class="widget-row-controls">' +
+          '<button type="button" class="order-btn" onclick="moveWidgetOrder(\'' + wk + '\', -1)"' + upDisabled + ' aria-label="Move Up">▲</button>' +
+          '<button type="button" class="order-btn" onclick="moveWidgetOrder(\'' + wk + '\', 1)"' + downDisabled + ' aria-label="Move Down">▼</button>' +
+          rightControl +
+        '</div>' +
       '</div>';
   }
   document.getElementById('widgets-toggle-list').innerHTML = wHtml;
+
+  // Sub-option toggle (Quick Scenes inside Lights)
+  var scenesOn = !!config.widgets.scenes;
+  document.getElementById('widgets-extra-list').innerHTML =
+    '<div class="toggle-row toggle-row-clickable" onclick="toggleWidgetSetting(\'scenes\')">' +
+      '<span class="toggle-row-title">' + escHtml(t.widgetNames.scenes) + '</span>' +
+      '<div class="switch-track' + (scenesOn ? ' is-on' : '') + '"><div class="switch-knob"></div></div>' +
+    '</div>';
 
   // Devices manager — Lights
   var lHtml = '';
@@ -1940,6 +2021,27 @@ function saveHomeName() {
 
 function toggleWidgetSetting(key) {
   config.widgets[key] = !config.widgets[key];
+  saveConfig();
+  applyWidgetVisibility();
+  renderSettingsContent();
+}
+
+function moveWidgetOrder(key, delta) {
+  var order = normalizeWidgetOrder(config.widgetOrder);
+  var idx = order.indexOf(key);
+  var targetIdx = idx + delta;
+  if (idx === -1 || targetIdx < 0 || targetIdx >= order.length) return;
+  var tmp = order[targetIdx];
+  order[targetIdx] = order[idx];
+  order[idx] = tmp;
+  config.widgetOrder = order;
+  saveConfig();
+  applyWidgetVisibility();
+  renderSettingsContent();
+}
+
+function resetWidgetOrder() {
+  config.widgetOrder = DEFAULT_CONFIG.widgetOrder.slice();
   saveConfig();
   applyWidgetVisibility();
   renderSettingsContent();
