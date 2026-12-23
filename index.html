@@ -66,13 +66,11 @@
       </div>
     </header>
 
-    <!-- MAIN DASHBOARD CONTENT -->
-    <main class="dashboard-main">
+    <!-- MAIN DASHBOARD CONTENT (Unified Reorderable 12-Col Grid) -->
+    <main id="dashboard-grid" class="dashboard-main grid-12">
 
-      <!-- ROW 1: HERO CLOCK + WEATHER -->
-      <div id="row-hero" class="grid-row grid-12">
-        <!-- CLOCK & DUAL DATES -->
-        <section id="widget-clock" class="card clock-card col-7">
+      <!-- CLOCK & DUAL DATES -->
+      <section id="widget-clock" class="card clock-card col-7">
           <div class="clock-top">
             <div class="clock-left">
               <div id="greeting-text" class="kicker-gold">مساء الخير</div>
@@ -161,10 +159,9 @@
           <div id="forecast-row" class="forecast-row"></div>
           <div id="hourly-tap-hint" class="hourly-tap-hint">اضغط على أي يوم لعرض توقعات كل ساعة</div>
         </section>
-      </div>
 
-      <!-- ROW 2: PRAYER TIMES + COMPACT ADHKAR TRIGGER -->
-      <section id="widget-prayers" class="card prayer-card">
+      <!-- PRAYER TIMES + COMPACT ADHKAR TRIGGER -->
+      <section id="widget-prayers" class="card prayer-card col-12">
         <div class="section-header">
           <div class="section-title-group">
             <span class="section-icon gold-text">
@@ -193,10 +190,8 @@
         <div id="prayer-grid" class="prayer-grid"></div>
       </section>
 
-      <!-- ROW 3: SMART LIGHTS + AIR CONDITIONING -->
-      <div id="row-controls" class="grid-row grid-12">
-        <!-- SMART LIGHTS & SCENES -->
-        <section id="widget-lights" class="card col-7">
+      <!-- SMART LIGHTS & SCENES -->
+      <section id="widget-lights" class="card col-7">
           <div class="section-header">
             <div class="section-title-group">
               <span class="section-icon gold-text">
@@ -270,12 +265,9 @@
             <div id="ac-modes-row" class="ac-modes-row"></div>
           </div>
         </section>
-      </div>
 
-      <!-- ROW 4: FAMILY NOTES + SECURITY CAMERA -->
-      <div id="row-extra" class="grid-row grid-12">
-        <!-- FAMILY NOTES WIDGET -->
-        <section id="widget-notes" class="card notes-card col-6">
+      <!-- FAMILY NOTES WIDGET -->
+      <section id="widget-notes" class="card notes-card col-6">
           <div class="section-header">
             <div class="section-title-group">
               <span class="section-icon gold-text">
@@ -355,7 +347,6 @@
             </div>
           </div>
         </section>
-      </div>
 
     </main>
   </div>
@@ -503,10 +494,17 @@
           </div>
         </div>
 
-        <!-- TAB 2: WIDGETS VISIBILITY -->
+        <!-- TAB 2: WIDGETS VISIBILITY & REORDER -->
         <div id="spane-widgets" class="spane hidden">
-          <p id="widgets-tab-hint" class="setting-hint" style="margin-bottom: 12px;">اختر الويدجتس التي تريد إظهارها أو إخفاءها على الشاشة الرئيسية:</p>
+          <div class="widgets-header-bar">
+            <p id="widgets-tab-hint" class="setting-hint" style="margin:0;">رتّب أماكن الويدجتس بالأسهم (▲ ▼) أو اختر إظهارها وإخفاءها:</p>
+            <button type="button" class="btn-mini" onclick="resetWidgetOrder()" id="btn-reset-widget-order">إعادة الترتيب</button>
+          </div>
           <div id="widgets-toggle-list" class="toggle-list"></div>
+          <div id="widgets-extra-section" class="widgets-extra-section">
+            <div id="widgets-sub-title" class="setting-label" style="margin-bottom:8px;">خيارات إضافية</div>
+            <div id="widgets-extra-list" class="toggle-list"></div>
+          </div>
         </div>
 
         <!-- TAB 3: ROOMS, LIGHTS, AC & CAMERAS MANAGER -->
