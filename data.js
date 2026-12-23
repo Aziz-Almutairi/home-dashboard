@@ -55,6 +55,7 @@ var DEFAULT_CONFIG = {
     lng: 47.9774
   },
   widgets: {
+    clock: true,
     weather: true,
     prayers: true,
     lights: true,
@@ -63,6 +64,7 @@ var DEFAULT_CONFIG = {
     notes: true,
     cameras: true
   },
+  widgetOrder: ['clock', 'weather', 'prayers', 'lights', 'ac', 'notes', 'cameras'],
   lights: [
     { id: 'l_diwaniya', ar: 'الديوانية', en: 'Diwaniya', entityId: '', on: true, brightness: 85 },
     { id: 'l_living', ar: 'الصالة الرئيسية', en: 'Main Living', entityId: '', on: true, brightness: 70 },
@@ -198,8 +200,12 @@ var I18N = {
     done: 'تم',
     resetAll: 'استعادة الإعدادات الافتراضية',
     resetConfirm: 'هل تريد فعلاً استعادة جميع الإعدادات الافتراضية؟',
-    widgetsTabHint: 'اختر الويدجتس التي تريد إظهارها أو إخفاءها على الشاشة الرئيسية:',
+    widgetsTabHint: 'رتّب أماكن الويدجتس بالأسهم (▲ ▼) أو اختر إظهارها وإخفاءها:',
+    widgetsResetOrder: 'إعادة الترتيب',
+    widgetAlwaysOn: 'أساسي',
+    widgetsSubTitle: 'خيارات إضافية',
     widgetNames: {
+      clock: 'الساعة والتاريخ (هجري وميلادي)',
       weather: 'ويدجت الطقس',
       prayers: 'مواقيت الصلاة وأذكار الصباح والمساء',
       lights: 'الإضاءة الذكية والغرف',
@@ -358,8 +364,12 @@ var I18N = {
     done: 'Done',
     resetAll: 'Reset All to Defaults',
     resetConfirm: 'Reset all dashboard settings to defaults?',
-    widgetsTabHint: 'Choose which widgets appear on your main iPad dashboard:',
+    widgetsTabHint: 'Reorder widgets with arrows (▲ ▼) or toggle them on/off:',
+    widgetsResetOrder: 'Reset Order',
+    widgetAlwaysOn: 'Core',
+    widgetsSubTitle: 'Extra Options',
     widgetNames: {
+      clock: 'Clock & Dates (Hijri / Gregorian)',
       weather: 'Weather Widget',
       prayers: 'Prayer Times & Adhkar',
       lights: 'Smart Lights & Rooms',
