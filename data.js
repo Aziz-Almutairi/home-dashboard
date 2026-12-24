@@ -42,6 +42,7 @@ var KUWAIT_COORDS = {
 
 var DEFAULT_CONFIG = {
   lang: 'ar',
+  style: 'hotel', // 'hotel' (Concept 1) | 'atmospheric' (Concept 2) | 'console' (Concept 3)
   themeMode: 'auto', // 'auto' | 'dark' | 'light'
   clock24: false,
   homeNameAr: 'Home Dashboard',
@@ -185,6 +186,11 @@ var I18N = {
     hourlyTapHint: 'اضغط على أي يوم لعرض توقعات كل ساعة',
     hourlyRainLbl: 'مطر',
     hourlyNowTag: 'الآن',
+    setStyleLbl: 'ستايل وتصميم الواجهة',
+    optStyleHotel: 'الفخامة الفندقية',
+    optStyleAtmospheric: 'الأجواء الحية',
+    optStyleConsole: 'الكونسول المعماري',
+    setStyleHint: 'التصور 1 (الفخامة الفندقية) بالشريط الجانبي وقرص التكييف الدائري، أو الأجواء الحية المتغيرة مع وقت اليوم، أو الكونسول المعماري بأزرار LED.',
     setThemeLbl: 'نظام المظهر',
     optThemeAuto: 'تلقائي (شروق/مغرب)',
     optThemeDark: 'داكن فخم دائماً',
@@ -349,6 +355,11 @@ var I18N = {
     hourlyTapHint: 'Tap any day for hour-by-hour temperatures',
     hourlyRainLbl: 'Rain',
     hourlyNowTag: 'Now',
+    setStyleLbl: 'Dashboard Visual Style',
+    optStyleHotel: 'Luxury Hotel',
+    optStyleAtmospheric: 'Living Sky',
+    optStyleConsole: 'Console',
+    setStyleHint: 'Concept 1 (Luxury Hotel) with side dock & rotary AC dial, Concept 2 (Living Atmospheric Sky), or Concept 3 (Architectural Console with LED switches).',
     setThemeLbl: 'Appearance Mode',
     optThemeAuto: 'Auto (Sunrise/Maghrib)',
     optThemeDark: 'Always Luxury Dark',
