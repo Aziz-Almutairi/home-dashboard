@@ -13,8 +13,56 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="theme-dark">
-  <div id="app" class="app-shell">
+<body class="theme-dark style-hotel sky-night">
+  <div id="app" class="app-layout">
+
+    <!-- SIDE NAVIGATION DOCK (Concept 1 Luxury Rail — RTL Right / LTR Left) -->
+    <aside id="side-dock" class="side-dock" aria-label="Navigation">
+      <div class="dock-top">
+        <button type="button" id="dock-btn-all" class="dock-btn is-active" onclick="setDockView('all')" title="الرئيسية">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+        </button>
+        <button type="button" id="dock-btn-lights" class="dock-btn" onclick="setDockView('lights')" title="الإضاءة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2z"></path>
+          </svg>
+        </button>
+        <button type="button" id="dock-btn-ac" class="dock-btn" onclick="setDockView('ac')" title="التكييف">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+          </svg>
+        </button>
+        <button type="button" id="dock-btn-cameras" class="dock-btn" onclick="setDockView('cameras')" title="الكاميرات والملاحظات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 7l-7 5 7 5V7z"></path>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+        </button>
+        <button type="button" id="dock-btn-adhkar" class="dock-btn" onclick="toggleAdhkarPanel()" title="الأذكار">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dock-bottom">
+        <button type="button" class="dock-btn" onclick="cycleThemeQuick()" id="dock-btn-theme" title="المظهر">
+          <span id="dock-theme-icon" class="gold-text"></span>
+        </button>
+        <button type="button" class="dock-btn" onclick="openSettings('general')" id="dock-btn-settings" title="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-shell">
 
     <!-- TOP BAR -->
     <header class="top-bar">
@@ -187,6 +235,11 @@
           </div>
         </div>
 
+        <div id="prayer-timeline-wrap" class="prayer-timeline-wrap">
+          <div class="prayer-timeline-track">
+            <div id="prayer-timeline-fill" class="prayer-timeline-fill"></div>
+          </div>
+        </div>
         <div id="prayer-grid" class="prayer-grid"></div>
       </section>
 
@@ -255,9 +308,15 @@
 
             <div class="ac-stepper">
               <button type="button" class="stepper-btn" onclick="adjustAcTemp(-1)" aria-label="Decrease">−</button>
-              <div class="ac-temp-display">
-                <div id="ac-target-temp" class="ac-target-temp tabular">21°</div>
-                <div id="ac-target-lbl" class="ac-target-lbl">الدرجة المطلوبة</div>
+              <div class="ac-dial-wrap">
+                <svg class="ac-dial-svg" viewBox="0 0 128 128" aria-hidden="true">
+                  <circle class="ac-dial-track" cx="64" cy="64" r="52"></circle>
+                  <circle id="ac-dial-arc" class="ac-dial-arc" cx="64" cy="64" r="52" stroke-dasharray="326.7" stroke-dashoffset="160"></circle>
+                </svg>
+                <div class="ac-temp-display">
+                  <div id="ac-target-temp" class="ac-target-temp tabular">21°</div>
+                  <div id="ac-target-lbl" class="ac-target-lbl">الدرجة المطلوبة</div>
+                </div>
               </div>
               <button type="button" class="stepper-btn" onclick="adjustAcTemp(1)" aria-label="Increase">+</button>
             </div>
@@ -349,6 +408,7 @@
         </section>
 
     </main>
+    </div>
   </div>
 
   <!-- HOURLY WEATHER FORECAST POPUP -->
@@ -461,6 +521,16 @@
               <button type="button" class="btn-primary-gold" onclick="detectLocationAuto(true)" id="btn-detect-loc">تحديد موقعي الآن</button>
             </div>
             <p id="set-location-hint" class="setting-hint"></p>
+          </div>
+
+          <div class="setting-group">
+            <label id="set-style-lbl" class="setting-label">ستايل وتصميم الواجهة</label>
+            <div class="choice-row choice-3">
+              <button type="button" id="opt-style-hotel" class="choice-btn" onclick="setDashboardStyle('hotel')">الفخامة الفندقية</button>
+              <button type="button" id="opt-style-atmospheric" class="choice-btn" onclick="setDashboardStyle('atmospheric')">الأجواء الحية</button>
+              <button type="button" id="opt-style-console" class="choice-btn" onclick="setDashboardStyle('console')">الكونسول المعماري</button>
+            </div>
+            <p id="set-style-hint" class="setting-hint">التصور 1 (الفخامة الفندقية) مع الشريط الجانبي وقرص التكييف الدائري، أو بدّل للأجواء الحية المتغيرة مع السماء، أو الكونسول المعماري بأزرار LED.</p>
           </div>
 
           <div class="setting-group">
