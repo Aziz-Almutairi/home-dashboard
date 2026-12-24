@@ -22,6 +22,7 @@ var runtime = {
   activeScene: 'relax',
   activeSettingsTab: 'general',
   activeHourlyDay: 0,
+  dockView: 'all',
   adhkarPeriod: 'morning',
   adhkarCounts: loadAdhkarCounts(),
   prayerTimes: null,
@@ -681,9 +682,22 @@ function getEffectiveTheme(prayers, nowMins) {
   return (nowMins >= sunrise && nowMins < maghrib) ? 'light' : 'dark';
 }
 
+function getSkyPhase(prayers, nowMins) {
+  var fajr = prayers[0].mins;
+  var sunrise = prayers[1].mins;
+  var maghrib = prayers[4].mins;
+  var isha = prayers[5].mins;
+  if (nowMins >= fajr && nowMins < sunrise + 45) return 'sky-fajr';
+  if (nowMins >= sunrise + 45 && nowMins < maghrib - 30) return 'sky-day';
+  if (nowMins >= maghrib - 30 && nowMins < isha + 20) return 'sky-maghrib';
+  return 'sky-night';
+}
+
 function applyTheme(prayers, nowMins) {
   var eff = getEffectiveTheme(prayers, nowMins);
-  document.body.className = 'theme-' + eff;
+  var styleName = config.style || 'hotel';
+  var skyPhase = getSkyPhase(prayers, nowMins);
+  document.body.className = 'theme-' + eff + ' style-' + styleName + ' ' + skyPhase;
 
   var t = T();
   var ind = document.getElementById('theme-indicator');
@@ -697,11 +711,35 @@ function applyTheme(prayers, nowMins) {
     config.themeMode === 'auto' ? t.themeQuickAuto :
     (config.themeMode === 'dark' ? t.themeQuickDark : t.themeQuickLight);
 
-  document.getElementById('quick-theme-icon').innerHTML = eff === 'dark'
+  var themeSvg = eff === 'dark'
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>';
 
+  document.getElementById('quick-theme-icon').innerHTML = themeSvg;
+  var dockThemeIcon = document.getElementById('dock-theme-icon');
+  if (dockThemeIcon) dockThemeIcon.innerHTML = themeSvg;
+
   return eff;
+}
+
+function setDockView(view) {
+  if (runtime.dockView === view && view !== 'all') {
+    runtime.dockView = 'all';
+  } else {
+    runtime.dockView = view || 'all';
+  }
+  updateDockButtons();
+  applyWidgetVisibility();
+}
+
+function updateDockButtons() {
+  var views = ['all', 'lights', 'ac', 'cameras'];
+  for (var i = 0; i < views.length; i++) {
+    var b = document.getElementById('dock-btn-' + views[i]);
+    if (!b) continue;
+    if (runtime.dockView === views[i]) b.classList.add('is-active');
+    else b.classList.remove('is-active');
+  }
 }
 
 /* ============================================================================
@@ -711,6 +749,7 @@ function applyWidgetVisibility() {
   var w = config.widgets;
   var order = normalizeWidgetOrder(config.widgetOrder);
   config.widgetOrder = order;
+  var dockMode = (config.style === 'hotel' && runtime.dockView !== 'all') ? runtime.dockView : 'all';
 
   var grid = document.getElementById('dashboard-grid');
   var visibleKeys = [];
@@ -723,6 +762,14 @@ function applyWidgetVisibility() {
     if (grid) grid.appendChild(el);
 
     var isShown = (key === 'clock') ? true : !!w[key];
+    if (dockMode === 'lights') {
+      isShown = (key === 'lights');
+    } else if (dockMode === 'ac') {
+      isShown = (key === 'ac');
+    } else if (dockMode === 'cameras') {
+      isShown = (key === 'cameras' || key === 'notes');
+    }
+
     if (isShown) {
       el.classList.remove('hidden');
       visibleKeys.push(key);
@@ -733,6 +780,7 @@ function applyWidgetVisibility() {
 
   toggleEl('next-prayer-box', !!w.prayers);
   toggleEl('widget-scenes', !!w.lights && !!w.scenes);
+  updateDockButtons();
 
   // Gap-free smart 12-column row packer
   var isWide = { clock: true, lights: true };
@@ -838,6 +886,19 @@ function renderClockAndPrayers() {
 
   document.getElementById('prayer-source-note').textContent =
     runtime.prayerSource === 'live' ? t.prayerSourceLive : t.prayerSourceCalc;
+
+  // Prayer progress timeline fill (Fajr -> Isha)
+  var tlFill = document.getElementById('prayer-timeline-fill');
+  if (tlFill && prayers.length === 6) {
+    var pStart = prayers[0].mins;
+    var pEnd = prayers[5].mins;
+    var pct = 4;
+    if (nowMins >= pEnd) pct = 100;
+    else if (nowMins > pStart && pEnd > pStart) {
+      pct = Math.max(4, Math.min(100, Math.round(((nowMins - pStart) / (pEnd - pStart)) * 100)));
+    }
+    tlFill.style.width = pct + '%';
+  }
 
   // Prayer grid
   var pHtml = '';
@@ -1092,6 +1153,17 @@ function renderAC() {
   tempEl.textContent = ac.temp + '°';
   tempEl.style.opacity = ac.on ? '1' : '0.45';
 
+  // Update SVG Rotary AC Thermostat Arc
+  var arcEl = document.getElementById('ac-dial-arc');
+  if (arcEl) {
+    var circ = 326.73; // 2 * PI * 52
+    var ratio = (30 - ac.temp) / 14;
+    ratio = Math.max(0.14, Math.min(0.95, ratio));
+    arcEl.setAttribute('stroke-dasharray', String(circ));
+    arcEl.setAttribute('stroke-dashoffset', String((circ * (1 - ratio)).toFixed(1)));
+    arcEl.style.opacity = ac.on ? '1' : '0.18';
+  }
+
   var modes = [
     { id: 'cool', label: t.modeCool },
     { id: 'fan', label: t.modeFan },
@@ -1287,6 +1359,11 @@ function applyStaticLabels() {
   document.getElementById('set-location-lbl').textContent = t.setLocationLbl;
   document.getElementById('btn-detect-loc').textContent = t.locDetectBtn;
   document.getElementById('set-location-hint').textContent = t.locDetectHttpHint;
+  document.getElementById('set-style-lbl').textContent = t.setStyleLbl;
+  document.getElementById('opt-style-hotel').textContent = t.optStyleHotel;
+  document.getElementById('opt-style-atmospheric').textContent = t.optStyleAtmospheric;
+  document.getElementById('opt-style-console').textContent = t.optStyleConsole;
+  document.getElementById('set-style-hint').textContent = t.setStyleHint;
   document.getElementById('set-theme-lbl').textContent = t.setThemeLbl;
   document.getElementById('opt-theme-auto').textContent = t.optThemeAuto;
   document.getElementById('opt-theme-dark').textContent = t.optThemeDark;
@@ -1868,6 +1945,10 @@ function renderSettingsContent() {
   // General tab states
   document.getElementById('opt-lang-ar').className = 'choice-btn' + (config.lang === 'ar' ? ' is-active' : '');
   document.getElementById('opt-lang-en').className = 'choice-btn' + (config.lang === 'en' ? ' is-active' : '');
+  var curStyle = config.style || 'hotel';
+  document.getElementById('opt-style-hotel').className = 'choice-btn' + (curStyle === 'hotel' ? ' is-active' : '');
+  document.getElementById('opt-style-atmospheric').className = 'choice-btn' + (curStyle === 'atmospheric' ? ' is-active' : '');
+  document.getElementById('opt-style-console').className = 'choice-btn' + (curStyle === 'console' ? ' is-active' : '');
   document.getElementById('opt-theme-auto').className = 'choice-btn' + (config.themeMode === 'auto' ? ' is-active' : '');
   document.getElementById('opt-theme-dark').className = 'choice-btn' + (config.themeMode === 'dark' ? ' is-active' : '');
   document.getElementById('opt-theme-light').className = 'choice-btn' + (config.themeMode === 'light' ? ' is-active' : '');
@@ -1985,6 +2066,17 @@ function setLang(lang) {
   config.lang = lang;
   saveConfig();
   renderAll();
+}
+
+function setDashboardStyle(styleId) {
+  config.style = styleId || 'hotel';
+  if (config.style !== 'hotel') {
+    runtime.dockView = 'all';
+  }
+  saveConfig();
+  applyWidgetVisibility();
+  renderClockAndPrayers();
+  renderSettingsContent();
 }
 
 function setThemeMode(mode) {
