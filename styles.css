@@ -102,12 +102,252 @@ body {
   color: var(--cool);
 }
 
-/* APP SHELL */
+/* APP LAYOUT & SIDE NAVIGATION DOCK (Concept 1 Default) */
+.app-layout {
+  min-height: 100vh;
+}
+
+.side-dock {
+  display: none;
+}
+
 .app-shell {
   max-width: 1180px;
   margin: 0 auto;
   padding: 16px 20px 26px 20px;
   padding-top: calc(16px + env(safe-area-inset-top));
+}
+
+body.style-hotel .side-dock {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: center;
+  align-items: center;
+  position: fixed;
+  top: 14px;
+  bottom: 14px;
+  width: 60px;
+  padding: 14px 0;
+  border-radius: 22px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+
+[dir="rtl"] body.style-hotel .side-dock { right: 14px; }
+[dir="ltr"] body.style-hotel .side-dock { left: 14px; }
+
+[dir="rtl"] body.style-hotel .app-shell {
+  padding-right: 90px;
+  padding-left: 18px;
+}
+[dir="ltr"] body.style-hotel .app-shell {
+  padding-left: 90px;
+  padding-right: 18px;
+}
+
+.dock-top,
+.dock-bottom {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.dock-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dock-bottom .dock-btn:last-child {
+  margin-bottom: 0;
+}
+
+.dock-btn svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+
+.dock-btn.is-active {
+  background-color: var(--gold-bg);
+  border-color: var(--border-gold);
+  color: var(--gold);
+}
+
+.dock-btn:active {
+  -webkit-transform: scale(0.95);
+  transform: scale(0.95);
+}
+
+/* Compact top bar when Side Dock is active in Hotel Style */
+body.style-hotel .top-bar {
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+/* Brushed-gold active light cards & solid gold Adhkar button in Hotel Style */
+body.style-hotel .light-card.card-active-gold {
+  background-image: linear-gradient(145deg, rgba(223, 180, 95, 0.22) 0%, rgba(223, 180, 95, 0.08) 100%);
+  border-color: var(--border-gold);
+}
+
+body.style-hotel.theme-light .light-card.card-active-gold {
+  background-image: linear-gradient(145deg, rgba(166, 118, 34, 0.16) 0%, rgba(166, 118, 34, 0.05) 100%);
+}
+
+body.style-hotel .btn-adhkar {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #111318;
+  box-shadow: 0 4px 14px var(--gold-glow);
+}
+
+body.style-hotel.theme-light .btn-adhkar {
+  color: #FFFFFF;
+}
+
+/* ============================================================================
+   CONCEPT 2: LIVING ATMOSPHERIC SKY STYLE (Apple StandBy Inspired)
+   ============================================================================ */
+body.style-atmospheric.theme-dark.sky-night {
+  background-color: #0B1020;
+  background-image: linear-gradient(170deg, #090E1C 0%, #15213D 58%, #342B2D 100%);
+}
+
+body.style-atmospheric.theme-dark.sky-maghrib {
+  background-color: #131B32;
+  background-image: linear-gradient(175deg, #0D1428 0%, #1E2B4A 48%, #5E463B 82%, #8F6842 100%);
+}
+
+body.style-atmospheric.theme-dark.sky-fajr {
+  background-color: #111A33;
+  background-image: linear-gradient(175deg, #0F1933 0%, #2A365C 52%, #755667 84%, #AE7B63 100%);
+}
+
+body.style-atmospheric.theme-dark.sky-day {
+  background-color: #14253D;
+  background-image: linear-gradient(175deg, #12233B 0%, #1E3B5C 55%, #375772 100%);
+}
+
+body.style-atmospheric.theme-light {
+  background-color: #E7EEF5;
+  background-image: linear-gradient(175deg, #D5E4F3 0%, #EAEFF3 52%, #F6EFE2 100%);
+}
+
+body.style-atmospheric.theme-dark .card {
+  background-color: rgba(14, 19, 32, 0.62);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+body.style-atmospheric.theme-dark .subcard {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+body.style-atmospheric.theme-dark .clock-card {
+  background-color: rgba(14, 19, 32, 0.34);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.style-atmospheric.theme-light .card {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(20, 30, 50, 0.10);
+}
+
+body.style-atmospheric .clock-main {
+  font-size: 72px;
+  font-weight: 600;
+}
+
+/* ============================================================================
+   CONCEPT 3: ARCHITECTURAL CONSOLE STYLE (Matte Charcoal + LED Indicators)
+   ============================================================================ */
+body.style-console.theme-dark {
+  --bg: #0E0F12;
+  --surface: #16181D;
+  --surface-2: #1C1F26;
+  --border: rgba(255, 255, 255, 0.10);
+  background-image: none;
+}
+
+body.style-console .card {
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.style-console .subcard {
+  border-radius: 12px;
+}
+
+body.style-console .light-card {
+  position: relative;
+  overflow: hidden;
+}
+
+body.style-console .light-card:before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.style-console .light-card.card-active-gold:before {
+  background-color: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* Prayer Progress Timeline Bar (Visible in Console + Subtle in Hotel) */
+.prayer-timeline-wrap {
+  display: none;
+  margin-bottom: 12px;
+  padding: 2px 4px;
+}
+
+body.style-console .prayer-timeline-wrap,
+body.style-hotel .prayer-timeline-wrap {
+  display: block;
+}
+
+.prayer-timeline-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--pill-bg);
+  overflow: hidden;
+}
+
+.prayer-timeline-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background-image: linear-gradient(90deg, var(--cool), var(--gold));
+  transition: width 0.5s ease;
 }
 
 /* TOP BAR */
@@ -1224,13 +1464,13 @@ body {
   align-items: center;
   -webkit-justify-content: space-between;
   justify-content: space-between;
-  margin: 16px 0;
+  margin: 10px 0 12px 0;
 }
 
 .stepper-btn {
-  width: 50px;
-  height: 50px;
-  border-radius: 15px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   background-color: var(--pill-bg);
   border: 1px solid var(--border);
   color: var(--text);
@@ -1240,21 +1480,67 @@ body {
 }
 
 .stepper-btn:active {
-  background-color: var(--surface-hover);
+  background-color: var(--cool-bg);
+  border-color: var(--border-cool);
+  color: var(--cool);
+}
+
+.ac-dial-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+}
+
+.ac-dial-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 132px;
+  height: 132px;
+  -webkit-transform: rotate(-90deg);
+  transform: rotate(-90deg);
+}
+
+.ac-dial-track {
+  fill: none;
+  stroke: var(--pill-bg);
+  stroke-width: 9;
+}
+
+.ac-dial-arc {
+  fill: none;
+  stroke: var(--cool);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.35s ease, opacity 0.25s ease;
+}
+
+body.style-console .ac-dial-wrap {
+  border-radius: 50%;
+  background-color: var(--surface);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 .ac-temp-display {
+  position: relative;
+  z-index: 2;
   text-align: center;
 }
 
 .ac-target-temp {
-  font-size: 48px;
+  font-size: 38px;
   font-weight: 700;
   line-height: 1;
 }
 
 .ac-target-lbl {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   margin-top: 4px;
 }
@@ -2201,6 +2487,17 @@ body {
   .mgr-add-row,
   .mgr-add-cam {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  body.style-hotel .side-dock {
+    display: none;
+  }
+  [dir="rtl"] body.style-hotel .app-shell,
+  [dir="ltr"] body.style-hotel .app-shell {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }
 
